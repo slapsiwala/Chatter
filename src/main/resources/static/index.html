@@ -10,7 +10,7 @@
 <body>
 <main class="container">
 
-    <!-- join screen: pick a name before chatting -->
+    <!-- join screen -->
     <article id="join-screen">
         <h1>Chatter</h1>
         <p>Pick a name to join the chat</p>
@@ -22,6 +22,28 @@
         </form>
     </article>
 
+    <!-- chat screen -->
+    <article id="chat-screen" hidden>>
+        <header>
+            <h1>Chatter</h1>
+            <span id="status">Connecting...</span>
+        </header>
+
+        <ul id="messages"></ul>
+
+        <footer>
+            <form id="message-form">
+                <fieldset role="group">
+                    <input id="message-input" type="text" placeholder="Type a message" maxlength="1000"
+                           autocomplete="off">
+                    <button type="submit">Send</button>
+                </fieldset>
+            </form>
+        </footer>
+    </article>
+
 </main>
+
+<script src="chat.js"></script>
 </body>
 </html>
