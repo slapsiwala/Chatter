@@ -61,6 +61,7 @@ fun Application.configureSockets() {
                         sendToAll(ServerMessage("chat", username, text, System.currentTimeMillis()))
                     }
                 }
+            } catch (e: Exception) {
             } finally {
                 connections.remove(this)
                 sendToAll(ServerMessage("system", "", "$username left the chat", System.currentTimeMillis()))

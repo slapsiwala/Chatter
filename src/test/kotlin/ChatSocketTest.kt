@@ -62,4 +62,19 @@ class ChatSocketTest {
             }
         }
     }
+
+    @Test
+    fun `blank messages are ignored`() = testApplication {
+        application { rootModule() }
+        val wsClient = createClient { install(WebSockets) }
+
+        wsClient.webSocket("/chat?name=Sahil") {
+            receiveMessage()
+
+            send(Frame.Text("""{"text":"   "}"""))
+            send(Frame.Text("""{"text":"real message"}"""))
+
+            assertEquals("real message", receiveMessage().text)
+        }
     }
+}
