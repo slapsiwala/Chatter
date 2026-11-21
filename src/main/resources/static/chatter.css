@@ -24,3 +24,39 @@ body {
 #join-screen fieldset {
     margin-bottom: 0;
 }
+
+/* ---------- chat screen ---------- */
+
+#chat-screen {
+    max-width: 720px;
+    height: 85vh;
+    margin: 5vh auto 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* title on the left, status on the right */
+#chat-screen header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#chat-screen header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+#status {
+    color: gray;
+    font-size: 0.9rem;
+}
+
+.meta {
+    font-size: 0.8rem;
+    color: gray;
+}
+
+#message-form fieldset {
+    margin-bottom: 0;
+}
