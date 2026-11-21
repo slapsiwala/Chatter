@@ -26,6 +26,8 @@ pnpm-debug.log*
 build/
 out/
 **/build/
+.kotlin/
+*.db
 
 # Kotlin/JVM artifacts
 *.class
