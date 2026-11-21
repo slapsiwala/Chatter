@@ -73,7 +73,8 @@ function showMessage(json) {
         line.textContent = message.text;
         line.className = "notice";
     } else {
-        line.textContent = message.from + ": " + message.text;
+        let time = new Date(message.time).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+        line.textContent = message.from + " (" + time + "): " + message.text;
     }
 
     // add the line to the bottom of the list
