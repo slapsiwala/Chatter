@@ -37,6 +37,7 @@ fun Application.configureSockets() {
             }
 
             connections.add(this)
+            sendToAll(ServerMessage("system", "", "$username joined the chat", System.currentTimeMillis()))
 
             try {
                 // keep reading messages until the user leaves
@@ -55,6 +56,7 @@ fun Application.configureSockets() {
                 }
             } finally {
                 connections.remove(this)
+                sendToAll(ServerMessage("system", "", "$username left the chat", System.currentTimeMillis()))
             }
         }
     }
