@@ -3,20 +3,29 @@ package com.chatter
 import io.ktor.client.plugins.websocket.*
 import io.ktor.server.testing.*
 import io.ktor.websocket.*
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ChatSocketTest {
 
-    @Test
-    fun `message is broadcast to connected users`() = testApplication {
-        application { rootModule() }
-        val Client = createClient { install(WebSockets) }
+    private suspend fun DefaultClientWebSocketSession.receiveMessage(): ServerMessage {
+        val frame = incoming.receive() as Frame.Text
+        return Json.decodeFromString<ServerMessage>(frame.readText())
+    }
 
-        Client.webSocket("/chat") {
-            send(Frame.Text("hello"))
-            val reply = incoming.receive() as Frame.Text
-            assertEquals("hello", reply.readText())
+    @Test
+    fun `chat message is broadcast with sender name`() = testApplication {
+        application { rootModule() }
+        val wsClient = createClient { install(WebSockets) }
+
+        wsClient.webSocket("/chat?name=Sahil") {
+            send(Frame.Text("""{"text":"hello"}"""))
+            val reply = receiveMessage()
+
+            assertEquals("chat", reply.type)
+            assertEquals("Sahil", reply.from)
+            assertEquals("hello", reply.text)
         }
     }
 }
