@@ -40,8 +40,45 @@ function connect() {
     socket.onclose = function () {
         statusLabel.textContent = "Disconnected";
     };
-    
+
     socket.onmessage = function (event) {
-        console.log(event.data);
+        showMessage(event.data);
     };
+}
+
+// when the user clicks Send (or presses Enter)
+messageForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const text = messageInput.value.trim();
+    if (text === "") {
+        return;
+    }
+    if (socket.readyState === WebSocket.OPEN) {
+        // send it to the server as json, e.g. {"text":"hi"}
+        socket.send(JSON.stringify({text: messageInput.value}));
+    }
+    messageInput.value = "";
+});
+
+
+function showMessage(json) {
+    // deserialize the message
+    let message = JSON.parse(json);
+
+    // make a new line for the list
+    let line = document.createElement("li");
+
+    if (message.type === "system") {
+        line.textContent = message.text;
+        line.className = "notice";
+    } else {
+        line.textContent = message.from + ": " + message.text;
+    }
+
+    // add the line to the bottom of the list
+    let list = document.getElementById("messages");
+    list.appendChild(line);
+
+    list.scrollTop = list.scrollHeight;
 }

@@ -52,8 +52,23 @@ body {
     font-size: 0.9rem;
 }
 
-.meta {
-    font-size: 0.8rem;
+/* the message list fills the free space and scrolls */
+#messages {
+    flex: 1;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+}
+
+#messages li {
+    list-style: none;
+    margin-bottom: 0.6rem;
+}
+
+/* joined / left messages */
+.notice {
+    text-align: center;
+    font-size: 0.85rem;
     color: gray;
 }
 
