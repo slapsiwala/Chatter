@@ -2,10 +2,21 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chatter</title>
+    <link rel="stylesheet" href="chatter.css">
 </head>
 <body>
-<h1>Chatter</h1>
-<p>Server is running.</p>
+
+<!-- join screen: pick a name before chatting -->
+<section id="join-screen" class="join-card">
+    <h1>Chatter</h1>
+    <p>Pick a name to join the chat</p>
+    <form id="join-form">
+        <input id="name-input" type="text" placeholder="Your name" maxlength="20" required autofocus>
+        <button type="submit">Join</button>
+    </form>
+</section>
+
 </body>
 </html>
