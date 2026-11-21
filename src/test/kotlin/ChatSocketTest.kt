@@ -28,6 +28,7 @@ class ChatSocketTest {
             assertEquals("Sahil", reply.from)
             assertEquals("hello", reply.text)
         }
+    }
 
         @Test
         fun `user joining sends a system notice`() = testApplication {
@@ -40,5 +41,25 @@ class ChatSocketTest {
                 assertEquals("Sahil joined the chat", notice.text)
             }
         }
+
+    @Test
+    fun `chat message is broadcast to all connected users`() = testApplication {
+        application { rootModule() }
+        val wsClient = createClient { install(WebSockets) }
+
+        wsClient.webSocket("/chat?name=Sahil") {
+            val sahil = this
+            assertEquals("Sahil joined the chat", sahil.receiveMessage().text)
+
+            // connect a second user
+            wsClient.webSocket("/chat?name=John") {
+                val john = this
+
+                assertEquals("John joined the chat", john.receiveMessage().text)
+                assertEquals("John joined the chat", sahil.receiveMessage().text)
+
+                sahil.send(Frame.Text("""{"text":"hi everyone"}"""))
+            }
+        }
     }
-}
+    }

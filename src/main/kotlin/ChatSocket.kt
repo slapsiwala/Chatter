@@ -32,6 +32,10 @@ fun Application.configureSockets() {
             // TODO: replace this with real login later
             var username = call.request.queryParameters["name"] ?: "" //get the username from the query parameter
             username = username.trim()
+
+            if (username.length > 20) {
+                username = username.substring(0, 20)
+            }
             if (username.isEmpty()) {
                 username = "Guest"
             }
@@ -43,15 +47,18 @@ fun Application.configureSockets() {
                 // keep reading messages until the user leaves
                 for (frame in incoming) {
                     if (frame is Frame.Text) {
-
                         val message = MessageTransformer.deserialize(frame.readText())
 
-                        // bad json, just ignore it
-                        if (message == null) {
+                        // skip bad json and empty messages
+                        var text = message?.text?.trim()
+                        if (text.isNullOrEmpty()) {
                             continue
                         }
+                        if (text.length > 1000) {
+                            text = text.substring(0, 1000)
+                        }
 
-                        sendToAll(ServerMessage("chat", username, message.text, System.currentTimeMillis()))
+                        sendToAll(ServerMessage("chat", username, text, System.currentTimeMillis()))
                     }
                 }
             } finally {
