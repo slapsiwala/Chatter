@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(ktorLibs.plugins.ktor)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 group = "com.chatter"
@@ -18,6 +19,7 @@ dependencies {
     implementation(ktorLibs.server.netty)
     implementation(libs.logback.classic)
     implementation("io.ktor:ktor-server-websockets:3.6.0")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.0")
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
