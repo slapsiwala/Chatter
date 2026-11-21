@@ -4,19 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chatter</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css">
     <link rel="stylesheet" href="chatter.css">
 </head>
 <body>
+<main class="container">
 
-<!-- join screen: pick a name before chatting -->
-<section id="join-screen" class="join-card">
-    <h1>Chatter</h1>
-    <p>Pick a name to join the chat</p>
-    <form id="join-form">
-        <input id="name-input" type="text" placeholder="Your name" maxlength="20" required autofocus>
-        <button type="submit">Join</button>
-    </form>
-</section>
+    <!-- join screen: pick a name before chatting -->
+    <article id="join-screen">
+        <h1>Chatter</h1>
+        <p>Pick a name to join the chat</p>
+        <form id="join-form">
+            <fieldset role="group">
+                <input id="name-input" type="text" placeholder="Your name" maxlength="20" required autofocus>
+                <button type="submit">Join</button>
+            </fieldset>
+        </form>
+    </article>
 
+</main>
 </body>
 </html>

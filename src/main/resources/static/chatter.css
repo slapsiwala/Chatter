@@ -1,73 +1,26 @@
-* {
-    box-sizing: border-box;
-}
 
 body {
-    margin: 0;
     min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: system-ui, -apple-system, sans-serif;
-    background: ghostwhite;
-    color: midnightblue;
+    background: radial-gradient(circle at top, darkviolet 10%, blueviolet 60%);
 }
 
-.join-card {
-    width: min(400px, 100%);
-    padding: 36px;
+
+#join-screen {
+    max-width: 420px;
+    margin: 18vh auto 0;
+    padding: 2.5rem;
     text-align: center;
-    background: white;
-    border: 2px solid lightsteelblue;
-    border-radius: 12px;
 }
 
-h1 {
-    margin: 0;
-    color: darkslateblue;
+#join-screen h1 {
+    margin-bottom: 0.25rem;
 }
 
 #join-screen p {
-    margin: 10px 0 24px;
-    color: dimgray;
+    color: gray;
 }
 
-#join-form {
-    display: flex;
-    gap: 8px;
-}
-
-#name-input {
-    flex: 1;
-    min-width: 0;
-    padding: 10px;
-    border: 1px solid lightsteelblue;
-    border-radius: 6px;
-    font-size: 15px;
-}
-
-#name-input:focus {
-    border-color: royalblue;
-    outline: 2px solid lightblue;
-}
-
-#join-form button {
-    padding: 10px 16px;
-    color: white;
-    background: rebeccapurple;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 15px;
-}
-
-#join-form button:hover {
-    background: darkblue;
-}
-
-@media (max-width: 420px) {
-    .join-card {
-        padding: 28px 20px;
-    }
+/* remove the extra gap pico adds under the form */
+#join-screen fieldset {
+    margin-bottom: 0;
 }
