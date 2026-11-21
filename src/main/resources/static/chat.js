@@ -78,8 +78,7 @@ function showMessage(json) {
     }
 
     // add the line to the bottom of the list
-    let list = document.getElementById("messages");
-    list.appendChild(line);
+    messageList.appendChild(line);
 
-    list.scrollTop = list.scrollHeight;
+    messageList.scrollTop = messageList.scrollHeight;
 }
