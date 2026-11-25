@@ -24,6 +24,8 @@ dependencies {
     implementation(libs.exposed.core)
     implementation(libs.exposed.jdbc)
     implementation(libs.sqlite.jdbc)
+    implementation(libs.postgresql)
+    implementation(libs.mysql.connector)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
