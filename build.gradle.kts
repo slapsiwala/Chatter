@@ -26,6 +26,7 @@ dependencies {
     implementation(libs.sqlite.jdbc)
     implementation(libs.postgresql)
     implementation(libs.mysql.connector)
+    implementation(libs.bcrypt)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)

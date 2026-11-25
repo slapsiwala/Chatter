@@ -23,7 +23,6 @@ class UsersTest {
         addUser("sahil", "password")
         val user = findUser("sahil")
         assertEquals("sahil", user?.username)
-        assertEquals("password", user?.passwordHash)
     }
 
     @Test
@@ -35,5 +34,27 @@ class UsersTest {
     fun `User can't register with the same username twice`() {
         assertTrue(addUser("sahil", "password"))
         assertFalse(addUser("sahil", "otherpassword"))
+    }
+
+    @Test
+    fun `Password is hashed and verified correctly`() {
+        val password = "password"
+        val passwordHash = hashPassword(password)
+        assertTrue(verifyPassword(password, passwordHash))
+    }
+
+    @Test
+    fun `Password verification fails for wrong password`() {
+        val password = "password"
+        val passwordHash = hashPassword(password)
+        assertFalse(verifyPassword("wrongpassword", passwordHash))
+    }
+
+    @Test
+    fun `Password is not stored in plain text`() {
+        val password = "password"
+        addUser("sahil", password)
+        val user = findUser("sahil")
+        assertNotEquals(password, user?.passwordHash)
     }
 }
