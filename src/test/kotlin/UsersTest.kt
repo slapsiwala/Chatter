@@ -3,7 +3,7 @@ package com.chatter
 import java.io.File
 import kotlin.test.*
 
-class DatabaseTest {
+class UsersTest {
 
     // create a temporary database file for testing, and connect to it
     @BeforeTest
