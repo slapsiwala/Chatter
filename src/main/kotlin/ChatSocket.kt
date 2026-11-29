@@ -29,15 +29,11 @@ fun Application.configureSockets() {
 
     routing {
         webSocket("/chat") {
-            // TODO: replace this with real login later
-            var username = call.request.queryParameters["name"] ?: "" //get the username from the query parameter
-            username = username.trim()
-
-            if (username.length > 20) {
-                username = username.substring(0, 20)
-            }
-            if (username.isEmpty()) {
-                username = "Guest"
+            //Only allow users with a valid session to connect
+            val sessionID = call.request.queryParameters["sessionID"] ?: ""
+            val username = getUsernameFromSession(sessionID) ?: run {
+                close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "Invalid session, Please log in again"))
+                return@webSocket
             }
 
             connections.add(this)

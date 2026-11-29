@@ -9,6 +9,11 @@ import org.junit.jupiter.api.Test
 
 class ChatSocketTest {
 
+    private fun ApplicationTestBuilder.createChatTestClient() = run {
+        application { rootModule() }
+        createClient { install(WebSockets) }
+    }
+
     private suspend fun DefaultClientWebSocketSession.receiveMessage(): ServerMessage {
         val frame = incoming.receive() as Frame.Text
         return Json.decodeFromString<ServerMessage>(frame.readText())
@@ -16,10 +21,10 @@ class ChatSocketTest {
 
     @Test
     fun `chat message is broadcast with sender name`() = testApplication {
-        application { rootModule() }
-        val wsClient = createClient { install(WebSockets) }
+        val client = createChatTestClient()
+        val session = createSession("Sahil")
 
-        wsClient.webSocket("/chat?name=Sahil") {
+        client.webSocket("/chat?sessionID=$session") {
             receiveMessage()
             send(Frame.Text("""{"text":"hello"}"""))
             val reply = receiveMessage()
@@ -32,10 +37,10 @@ class ChatSocketTest {
 
         @Test
         fun `user joining sends a system notice`() = testApplication {
-            application { rootModule() }
-            val client = createClient { install(WebSockets) }
+            val client = createChatTestClient()
+            val session = createSession("Sahil")
 
-            client.webSocket("/chat?name=Sahil") {
+            client.webSocket("/chat?sessionID=$session") {
                 val notice = receiveMessage()
                 assertEquals("system", notice.type)
                 assertEquals("Sahil joined the chat", notice.text)
@@ -44,15 +49,16 @@ class ChatSocketTest {
 
     @Test
     fun `chat message is broadcast to all connected users`() = testApplication {
-        application { rootModule() }
-        val wsClient = createClient { install(WebSockets) }
+        val client = createChatTestClient()
+        val sahilSession = createSession("Sahil")
+        val johnSession = createSession("John")
 
-        wsClient.webSocket("/chat?name=Sahil") {
+        client.webSocket("/chat?sessionID=$sahilSession") {
             val sahil = this
             assertEquals("Sahil joined the chat", sahil.receiveMessage().text)
 
             // connect a second user
-            wsClient.webSocket("/chat?name=John") {
+            client.webSocket("/chat?sessionID=$johnSession") {
                 val john = this
 
                 assertEquals("John joined the chat", john.receiveMessage().text)
@@ -65,16 +71,27 @@ class ChatSocketTest {
 
     @Test
     fun `blank messages are ignored`() = testApplication {
-        application { rootModule() }
-        val wsClient = createClient { install(WebSockets) }
+        val client = createChatTestClient()
+        val session = createSession("Sahil")
 
-        wsClient.webSocket("/chat?name=Sahil") {
+        client.webSocket("/chat?sessionID=$session") {
             receiveMessage()
 
             send(Frame.Text("""{"text":"   "}"""))
             send(Frame.Text("""{"text":"real message"}"""))
 
             assertEquals("real message", receiveMessage().text)
+        }
+    }
+
+    @Test
+    fun `connections with invalid session are rejected`() = testApplication {
+        val client = createChatTestClient()
+
+        client.webSocket("/chat?sessionID=invalid") {
+            val closeReason = closeReason.await()
+            assertEquals(CloseReason.Codes.VIOLATED_POLICY.code, closeReason?.code)
+            assertEquals("Invalid session, Please log in again", closeReason?.message)
         }
     }
 }
