@@ -14,15 +14,17 @@ fun Application.configureSockets() {
     }
 
     // all active connections
-    val connections = ConcurrentHashMap.newKeySet<DefaultWebSocketServerSession>()
+    val connections = ConcurrentHashMap<DefaultWebSocketServerSession, String>()
 
-    // sends a message to every connected user
-    suspend fun sendToAll(message: ServerMessage) {
+    // sends a message to every connected user in that channel
+    suspend fun sendToChannel(channel: String, message: ServerMessage) {
         val json = MessageTransformer.serialize(message)
-        for (connection in connections) {
-            try {
-                connection.send(json)
-            } catch (e: Exception) {
+        for ((connection, connectionChannel) in connections) {
+            if (connectionChannel == channel) {
+                try {
+                    connection.send(json)
+                } catch (e: Exception) {
+                }
             }
         }
     }
@@ -36,8 +38,11 @@ fun Application.configureSockets() {
                 return@webSocket
             }
 
-            connections.add(this)
-            sendToAll(ServerMessage("system", "", "$username joined the chat", System.currentTimeMillis()))
+            connections[this] = "general"
+            sendToChannel(
+                "general",
+                ServerMessage("system", "", "$username joined the chat", System.currentTimeMillis())
+            )
 
             try {
                 // keep reading messages until the user leaves
@@ -54,14 +59,19 @@ fun Application.configureSockets() {
                             text = text.substring(0, 1000)
                         }
 
-                        sendToAll(ServerMessage("chat", username, text, System.currentTimeMillis()))
+                        sendToChannel("general", ServerMessage("chat", username, text, System.currentTimeMillis()))
                     }
                 }
             } catch (e: Exception) {
             } finally {
+                // runs when the user closes the tab, loses wifi, etc.
+                val channel = connections[this] ?: "general"
                 connections.remove(this)
-                sendToAll(ServerMessage("system", "", "$username left the chat", System.currentTimeMillis()))
+                sendToChannel(
+                    channel,
+                    ServerMessage("system", "", "$username left the chat", System.currentTimeMillis())
+                )
+            }
             }
         }
     }
-}
