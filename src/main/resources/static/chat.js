@@ -82,3 +82,32 @@ function showMessage(json) {
 
     messageList.scrollTop = messageList.scrollHeight;
 }
+
+document.getElementById("register-button").addEventListener("click", async function () {
+    let username = document.getElementById("name-input").value.trim();
+    let password = document.getElementById("password-input").value.trim();
+
+    try {
+        let response = await fetch("/register", {
+            method: "POST",
+            body: new URLSearchParams({username: username, password: password}),
+        });
+
+        let responseText = await response.text();
+        showMessage(responseText, response.ok);
+    } catch (error) {
+        showMessage("An error occurred, Please try again.", false);
+    }
+});
+
+function showMessage(text, success) {
+
+    let message = document.getElementById("form-message");
+    message.textContent = text;
+    if (success) {
+        message.className = "success";
+    } else {
+        message.className = "error";
+    }
+
+}

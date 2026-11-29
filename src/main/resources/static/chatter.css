@@ -20,12 +20,15 @@ body {
     color: gray;
 }
 
-/* remove the extra gap pico adds under the form */
-#join-screen fieldset {
-    margin-bottom: 0;
+#form-message.error {
+    color: red;
 }
 
-/* ---------- chat screen ---------- */
+#form-message.success {
+    color: green;
+}
+
+/* chat screen */
 
 #chat-screen {
     max-width: 720px;
