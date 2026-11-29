@@ -7,6 +7,8 @@ import io.ktor.websocket.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
 
+val channels = listOf("general", "tech", "games", "COSC3506")
+
 fun Application.configureSockets() {
     install(WebSockets) {
         pingPeriod = 15.seconds   // ping clients every 15s to check they're still there
@@ -59,7 +61,40 @@ fun Application.configureSockets() {
                             text = text.substring(0, 1000)
                         }
 
-                        sendToChannel("general", ServerMessage("chat", username, text, System.currentTimeMillis()))
+                        if (text.startsWith("/join")) {
+                            val newChannel = text.substringAfter("/join").trim()
+                            val oldChannel = connections[this] ?: "general"
+
+                            if (newChannel !in channels) {
+                                send(
+                                    MessageTransformer.serialize(
+                                        ServerMessage(
+                                            "system",
+                                            "",
+                                            "Channel $newChannel does not exist",
+                                            System.currentTimeMillis()
+                                        )
+                                    )
+                                )
+                                continue
+                            }
+
+                            if (newChannel == oldChannel) {
+                                continue
+                            }
+                            connections[this] = newChannel
+                            sendToChannel(
+                                oldChannel,
+                                ServerMessage("system", "", "$username left the channel", System.currentTimeMillis())
+                            )
+                            sendToChannel(
+                                newChannel,
+                                ServerMessage("system", "", "$username joined the channel", System.currentTimeMillis())
+                            )
+                            continue
+                        }
+                        val channel = connections[this] ?: "general"
+                        sendToChannel(channel, ServerMessage("chat", username, text, System.currentTimeMillis()))
                     }
                 }
             } catch (e: Exception) {
@@ -72,6 +107,6 @@ fun Application.configureSockets() {
                     ServerMessage("system", "", "$username left the chat", System.currentTimeMillis())
                 )
             }
-            }
         }
     }
+}

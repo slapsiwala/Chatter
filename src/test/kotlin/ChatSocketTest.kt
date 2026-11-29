@@ -35,17 +35,17 @@ class ChatSocketTest {
         }
     }
 
-        @Test
-        fun `user joining sends a system notice`() = testApplication {
-            val client = createChatTestClient()
-            val session = createSession("Sahil")
+    @Test
+    fun `user joining sends a system notice`() = testApplication {
+        val client = createChatTestClient()
+        val session = createSession("Sahil")
 
-            client.webSocket("/chat?sessionID=$session") {
-                val notice = receiveMessage()
-                assertEquals("system", notice.type)
-                assertEquals("Sahil joined the chat", notice.text)
-            }
+        client.webSocket("/chat?sessionID=$session") {
+            val notice = receiveMessage()
+            assertEquals("system", notice.type)
+            assertEquals("Sahil joined the chat", notice.text)
         }
+    }
 
     @Test
     fun `chat message is broadcast to all connected users`() = testApplication {
@@ -92,6 +92,62 @@ class ChatSocketTest {
             val closeReason = closeReason.await()
             assertEquals(CloseReason.Codes.VIOLATED_POLICY.code, closeReason?.code)
             assertEquals("Invalid session, Please log in again", closeReason?.message)
+        }
+    }
+
+    @Test
+    fun `user can switch channel`() = testApplication {
+        val client = createChatTestClient()
+        val sessionID = createSession("Sahil")
+
+        client.webSocket("/chat?sessionID=$sessionID") {
+            receiveMessage() // skip the join notice
+
+            send(Frame.Text("""{"text":"/join tech"}"""))
+
+            assertEquals("Sahil joined the channel", receiveMessage().text)
+        }
+    }
+
+    @Test
+    fun `user cannot switch to non-existent channel`() = testApplication {
+        val client = createChatTestClient()
+        val sessionID = createSession("Sahil")
+
+        client.webSocket("/chat?sessionID=$sessionID") {
+            receiveMessage()
+
+            send(Frame.Text("""{"text":"/join music"}"""))
+
+            assertEquals("Channel music does not exist", receiveMessage().text)
+        }
+    }
+
+    @Test
+    fun `messages are sent to the correct channel`() = testApplication {
+        val client = createChatTestClient()
+        val sahilSession = createSession("Sahil")
+        val johnSession = createSession("John")
+
+        client.webSocket("/chat?sessionID=$sahilSession") {
+            val sahil = this
+            sahil.receiveMessage() // Sahil joined the chat
+
+            client.webSocket("/chat?sessionID=$johnSession") {
+                val john = this
+                john.receiveMessage()  // John joined the chat
+                sahil.receiveMessage() // John joined the chat
+                
+                john.send(Frame.Text("""{"text":"/join COSC3506"}"""))
+                assertEquals("John left the channel", sahil.receiveMessage().text)
+                assertEquals("John joined the channel", john.receiveMessage().text)
+
+                sahil.send(Frame.Text("""{"text":"hi general"}"""))
+                assertEquals("hi general", sahil.receiveMessage().text)
+
+                john.send(Frame.Text("""{"text":"hi COSC3506"}"""))
+                assertEquals("hi COSC3506", john.receiveMessage().text)
+            }
         }
     }
 }
