@@ -10,9 +10,10 @@ const messageInput = document.getElementById("message-input");
 
 let socket;
 let username = "";
+let currentChannel = "general";
 
 joinForm.addEventListener("submit", async function (event) {
-    
+
     event.preventDefault();
 
     username = nameInput.value.trim();
@@ -122,5 +123,19 @@ function showMessage(text, success) {
     } else {
         message.className = "error";
     }
+}
 
+function switchChannel(channelName) {
+    if (channelName === currentChannel) {
+        return;
+    }
+
+    socket.send(JSON.stringify({text: "/join " + channelName}));
+
+    document.getElementById("channel-" + currentChannel).classList.remove("active");
+    document.getElementById("channel-" + channelName).classList.add("active");
+
+    document.getElementById("channel-name").textContent = "#" + channelName;
+    messageList.innerHTML = "";
+    currentChannel = channelName;
 }
