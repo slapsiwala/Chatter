@@ -9,7 +9,7 @@
 </head>
 <body>
 <main class="container">
-    
+
     <!-- join screen: log in or create an account -->
     <article id="join-screen">
         <h1>Chatter</h1>
@@ -25,16 +25,27 @@
         </form>
     </article>
 
-    <!-- chat screen -->
+    <!-- chat screen: hidden until the user logs in -->
     <article id="chat-screen" hidden>
-        <header>
-            <h1>Chatter</h1>
-            <span id="status">Connecting...</span>
-        </header>
 
-        <ul id="messages"></ul>
+        <!-- left section: app name and channels -->
+        <aside id="channel-list">
+            <h2>Chatter</h2>
+            <button id="channel-general" class="active" onclick="switchChannel('general')"># general</button>
+            <button id="channel-tech" onclick="switchChannel('tech')"># tech</button>
+            <button id="channel-games" onclick="switchChannel('games')"># games</button>
+            <button id="channel-COSC3506" onclick="switchChannel('COSC3506')"># COSC3506</button>
+        </aside>
 
-        <footer>
+        <!-- right section: the chat -->
+        <section class="chat-main">
+            <header>
+                <h1 id="channel-name">#general</h1>
+                <span id="status">Connecting...</span>
+            </header>
+
+            <ul id="messages"></ul>
+
             <form id="message-form">
                 <fieldset role="group">
                     <input id="message-input" type="text" placeholder="Type a message" maxlength="1000"
@@ -42,9 +53,8 @@
                     <button type="submit">Send</button>
                 </fieldset>
             </form>
-        </footer>
+        </section>
     </article>
-
 </main>
 
 <script src="chat.js"></script>
