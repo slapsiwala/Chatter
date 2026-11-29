@@ -20,6 +20,12 @@ body {
     color: gray;
 }
 
+#form-message {
+    display: block;
+    min-height: 1.5em;
+    margin-top: 1rem;
+}
+
 #form-message.error {
     color: red;
 }
