@@ -100,4 +100,54 @@ class ServerTest {
             assertEquals("Password must be at least 6 characters long", response.bodyAsText())
         }
     }
+
+    @Nested
+    @DisplayName("Login Endpoint Tests")
+    inner class LoginTests {
+
+        @Test
+        fun `user can login successfully`() = testApplication {
+            startAppWithEmptyDatabase()
+            sendForm("/register", "sahil", "password")
+            val response = sendForm("/login", "sahil", "password")
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertTrue(response.bodyAsText().isNotEmpty())
+        }
+
+        @Test
+        fun `empty credentials are rejected`() = testApplication {
+            startAppWithEmptyDatabase()
+            val response = sendForm("/login", "", "")
+            assertEquals(HttpStatusCode.BadRequest, response.status)
+            assertEquals("Username and password cannot be empty", response.bodyAsText())
+        }
+
+        @Test
+        fun `user cannot login with wrong password`() = testApplication {
+            startAppWithEmptyDatabase()
+            sendForm("/register", "sahil", "password")
+            val response = sendForm("/login", "sahil", "wrongpassword")
+            assertEquals(HttpStatusCode.Unauthorized, response.status)
+            assertEquals("Invalid username or password", response.bodyAsText())
+        }
+
+        @Test
+        fun `user cannot login with username that does not exist`() = testApplication {
+            startAppWithEmptyDatabase()
+            val response = sendForm("/login", "sahil", "password")
+            assertEquals(HttpStatusCode.Unauthorized, response.status)
+            assertEquals("Invalid username or password", response.bodyAsText())
+        }
+
+        @Test
+        fun `valid login returns a session ID and links to correct username`() = testApplication {
+            startAppWithEmptyDatabase()
+            sendForm("/register", "sahil", "password")
+            val response = sendForm("/login", "sahil", "password")
+            assertEquals(HttpStatusCode.OK, response.status)
+            val sessionId = response.bodyAsText()
+            val username = getUsernameFromSession(sessionId)
+            assertEquals("sahil", username)
+        }
+    }
 }

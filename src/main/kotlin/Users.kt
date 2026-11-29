@@ -5,6 +5,8 @@ import org.jetbrains.exposed.exceptions.ExposedSQLException
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 
 data class User(val id: Int, val username: String, val passwordHash: String)
 
@@ -44,4 +46,16 @@ fun hashPassword(password: String): String {
 fun verifyPassword(password: String, passwordHash: String?): Boolean {
     val result = BCrypt.verifyer().verify(password.toCharArray(), passwordHash)
     return result.verified
+}
+
+val sessions = ConcurrentHashMap<String, String>()
+
+fun createSession(username: String): String {
+    val sessionId = UUID.randomUUID().toString()
+    sessions[sessionId] = username
+    return sessionId
+}
+
+fun getUsernameFromSession(sessionId: String): String? {
+    return sessions[sessionId]
 }

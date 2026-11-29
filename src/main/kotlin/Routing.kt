@@ -39,6 +39,27 @@ fun Application.configureRouting() {
                 call.respondText("Username already exists", status = HttpStatusCode.Conflict)
             }
         }
+
+        post("/login") {
+            val request = call.receiveParameters()
+            val username = request["username"] ?: ""
+            val password = request["password"] ?: ""
+
+            val user = findUser(username)
+
+            if (username.isBlank() || password.isBlank()) {
+                call.respondText("Username and password cannot be empty", status = HttpStatusCode.BadRequest)
+                return@post
+            }
+
+            if (user == null || !verifyPassword(password, user.passwordHash)) {
+                call.respondText("Invalid username or password", status = HttpStatusCode.Unauthorized)
+            } else {
+                val sessionId = createSession(user.username)
+                call.respondText(sessionId)
+            }
+        }
+
         // Serves the frontend files from resources/static at the root URL
         staticResources("/", "static")
     }
