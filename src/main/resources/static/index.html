@@ -9,19 +9,18 @@
 </head>
 <body>
 <main class="container">
-
-    <!-- join screen -->
+    
+    <!-- join screen: log in or create an account -->
     <article id="join-screen">
         <h1>Chatter</h1>
-        <p>Pick a name and password to join the chat</p>
+        <p>Log in or create an account</p>
         <form id="join-form">
             <input id="name-input" type="text" placeholder="Username" maxlength="20" required autofocus>
-            <input id="password-input" type="password" placeholder="Password">
+            <input id="password-input" type="password" placeholder="Password" required>
             <div class="grid">
-                <button type="submit">Join</button>
+                <button type="submit">Log in</button>
                 <button type="button" id="register-button" class="secondary">Register</button>
             </div>
-            <!-- shows "Username already taken", "Account created", etc. -->
             <small id="form-message"></small>
         </form>
     </article>

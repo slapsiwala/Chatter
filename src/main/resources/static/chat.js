@@ -11,26 +11,39 @@ const messageInput = document.getElementById("message-input");
 let socket;
 let username = "";
 
-// when the user clicks Join
-joinForm.addEventListener("submit", function (e) {
-    e.preventDefault(); // otherwise the page reloads
+joinForm.addEventListener("submit", async function (event) {
+    
+    event.preventDefault();
 
     username = nameInput.value.trim();
-    if (username === "") {
-        return;
+    let password = document.getElementById("password-input").value;
+
+    try {
+        const response = await fetch("/login", {
+            method: "POST",
+            body: new URLSearchParams({username, password}),
+        });
+
+        if (!response.ok) {
+            showMessage(await response.text(), false);
+            return;
+        }
+
+        let sessionID = await response.text();
+
+        joinScreen.hidden = true;
+        chatScreen.hidden = false;
+
+        connect(sessionID);
+    } catch (error) {
+        showMessage("Could not reach the server. Please try again.", false);
     }
-
-    // hide the join box and show the chat
-    joinScreen.hidden = true;
-    chatScreen.hidden = false;
-
-    connect();
 });
 
-function connect() {
-    let protocol = "ws:";
+function connect(sessionID) {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
 
-    socket = new WebSocket(protocol + "//" + window.location.host + "/chat?name=" + encodeURIComponent(username));
+    socket = new WebSocket(protocol + "//" + window.location.host + "/chat?sessionID=" + encodeURIComponent(sessionID));
 
     socket.onopen = function () {
         statusLabel.textContent = "Connected as " + username;
@@ -42,7 +55,7 @@ function connect() {
     };
 
     socket.onmessage = function (event) {
-        showMessage(event.data);
+        showChatMessage(event.data);
     };
 }
 
@@ -62,7 +75,7 @@ messageForm.addEventListener("submit", function (e) {
 });
 
 
-function showMessage(json) {
+function showChatMessage(json) {
     // deserialize the message
     let message = JSON.parse(json);
 
