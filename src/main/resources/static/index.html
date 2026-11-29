@@ -13,17 +13,21 @@
     <!-- join screen -->
     <article id="join-screen">
         <h1>Chatter</h1>
-        <p>Pick a name to join the chat</p>
+        <p>Pick a name and password to join the chat</p>
         <form id="join-form">
-            <fieldset role="group">
-                <input id="name-input" type="text" placeholder="Your name" maxlength="20" required autofocus>
+            <input id="name-input" type="text" placeholder="Username" maxlength="20" required autofocus>
+            <input id="password-input" type="password" placeholder="Password">
+            <div class="grid">
                 <button type="submit">Join</button>
-            </fieldset>
+                <button type="button" id="register-button" class="secondary">Register</button>
+            </div>
+            <!-- shows "Username already taken", "Account created", etc. -->
+            <small id="form-message"></small>
         </form>
     </article>
 
     <!-- chat screen -->
-    <article id="chat-screen" hidden>>
+    <article id="chat-screen" hidden>
         <header>
             <h1>Chatter</h1>
             <span id="status">Connecting...</span>
