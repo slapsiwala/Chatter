@@ -1,12 +1,14 @@
 package com.chatter
 
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import java.io.File
-import kotlin.test.*
 
 class UsersTest {
 
     // create a temporary database file for testing, and connect to it
-    @BeforeTest
+    @BeforeEach
     fun setUpTestDb() {
         val file = File.createTempFile("chatter-test", ".db")
         file.deleteOnExit()

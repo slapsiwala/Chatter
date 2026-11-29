@@ -28,6 +28,11 @@ dependencies {
     implementation(libs.mysql.connector)
     implementation(libs.bcrypt)
 
-    testImplementation(kotlin("test"))
+    testImplementation(libs.kotlin.test.junit5)
     testImplementation(ktorLibs.server.testHost)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
