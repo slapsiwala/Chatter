@@ -59,3 +59,8 @@ fun createSession(username: String): String {
 fun getUsernameFromSession(sessionId: String): String? {
     return sessions[sessionId]
 }
+
+fun isAdmin(username: String): Boolean {
+    val adminUsername = System.getenv("ADMIN_USERNAME") ?: "admin"
+    return username == adminUsername
+}

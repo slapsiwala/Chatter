@@ -59,4 +59,10 @@ class UsersTest {
         val user = findUser("sahil")
         assertNotEquals(password, user?.passwordHash)
     }
+
+    @Test
+    fun `admin user is recognized correctly`() {
+        assertTrue(isAdmin("admin"))
+        assertFalse(isAdmin("sahil"))
+    }
 }
