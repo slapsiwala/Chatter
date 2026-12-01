@@ -149,6 +149,7 @@ fun Application.configureSockets() {
                                     )
                                 )
                             }
+                            continue
                         }
                         val channel = connections[this] ?: "general"
                         sendToChannel(channel, ServerMessage("chat", username, text, System.currentTimeMillis()))
