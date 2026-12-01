@@ -51,8 +51,12 @@ function connect(sessionID) {
         messageInput.focus();
     };
 
-    socket.onclose = function () {
-        statusLabel.textContent = "Disconnected";
+    socket.onclose = function (e) {
+        if (e.reason) {
+            statusLabel.textContent = e.reason;
+        } else {
+            statusLabel.textContent = "Disconnected";
+        }
     };
 
     socket.onmessage = function (event) {
