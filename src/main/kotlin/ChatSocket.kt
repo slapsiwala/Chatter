@@ -17,6 +17,7 @@ fun Application.configureSockets() {
 
     // all active connections
     val connections = ConcurrentHashMap<DefaultWebSocketServerSession, String>()
+    val users = ConcurrentHashMap<DefaultWebSocketServerSession, String>()
 
     // sends a message to every connected user in that channel
     suspend fun sendToChannel(channel: String, message: ServerMessage) {
@@ -41,6 +42,7 @@ fun Application.configureSockets() {
             }
 
             connections[this] = "general"
+            users[this] = username
             sendToChannel(
                 "general",
                 ServerMessage("system", "", "$username joined the chat", System.currentTimeMillis())
@@ -93,6 +95,61 @@ fun Application.configureSockets() {
                             )
                             continue
                         }
+
+                        if (text.startsWith("/kick")) {
+
+                            val targetUser = text.substringAfter("/kick").trim()
+
+                            if (!isAdmin(username)) {
+                                send(
+                                    MessageTransformer.serialize(
+                                        ServerMessage(
+                                            "system",
+                                            "",
+                                            "You do not have permission to kick users.",
+                                            System.currentTimeMillis()
+                                        )
+                                    )
+                                )
+                                continue
+                            }
+
+                            val targetConnections = users.filter { it.value == targetUser }.keys
+
+                            if (targetConnections.isEmpty()) {
+                                send(
+                                    MessageTransformer.serialize(
+                                        ServerMessage(
+                                            "system",
+                                            "",
+                                            "User $targetUser not found.",
+                                            System.currentTimeMillis()
+                                        )
+                                    )
+                                )
+                                continue
+                            }
+
+                            for (targetConnection in targetConnections) {
+                                val targetChannel = connections[targetConnection] ?: "general"
+                                sendToChannel(
+                                    targetChannel,
+                                    ServerMessage(
+                                        "system",
+                                        "",
+                                        "$targetUser has been kicked from the chat by $username.",
+                                        System.currentTimeMillis()
+                                    )
+                                )
+
+                                targetConnection.close(
+                                    CloseReason(
+                                        CloseReason.Codes.NORMAL,
+                                        "You have been kicked from the chat."
+                                    )
+                                )
+                            }
+                        }
                         val channel = connections[this] ?: "general"
                         sendToChannel(channel, ServerMessage("chat", username, text, System.currentTimeMillis()))
                     }
@@ -102,6 +159,7 @@ fun Application.configureSockets() {
                 // runs when the user closes the tab, loses wifi, etc.
                 val channel = connections[this] ?: "general"
                 connections.remove(this)
+                users.remove(this)
                 sendToChannel(
                     channel,
                     ServerMessage("system", "", "$username left the chat", System.currentTimeMillis())

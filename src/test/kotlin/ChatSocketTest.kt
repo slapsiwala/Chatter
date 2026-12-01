@@ -150,4 +150,46 @@ class ChatSocketTest {
             }
         }
     }
+
+    @Test
+    fun `user can be kicked by admin`() = testApplication {
+        val client = createChatTestClient()
+        val sahilSession = createSession("Sahil")
+        val adminSession = createSession("admin")
+
+        client.webSocket("/chat?sessionID=$sahilSession") {
+            val sahil = this
+            sahil.receiveMessage()
+
+            client.webSocket("/chat?sessionID=$adminSession") {
+                val admin = this
+                admin.receiveMessage()
+                sahil.receiveMessage()
+
+                admin.send(Frame.Text("""{"text":"/kick Sahil"}"""))
+                assertEquals("Sahil has been kicked from the chat by admin", sahil.receiveMessage().text)
+            }
+        }
+    }
+
+    @Test
+    fun `non-admin user cannot kick another user`() = testApplication {
+        val client = createChatTestClient()
+        val sahilSession = createSession("Sahil")
+        val johnSession = createSession("John")
+
+        client.webSocket("/chat?sessionID=$sahilSession") {
+            val sahil = this
+            sahil.receiveMessage()
+
+            client.webSocket("/chat?sessionID=$johnSession") {
+                val john = this
+                john.receiveMessage()
+                sahil.receiveMessage()
+
+                john.send(Frame.Text("""{"text":"/kick Sahil"}"""))
+                assertEquals("You do not have permission to kick users.", john.receiveMessage().text)
+            }
+        }
+    }
 }
