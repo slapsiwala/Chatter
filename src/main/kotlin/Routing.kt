@@ -14,6 +14,7 @@ fun Application.configureRouting() {
             call.respondText("OK")
         }
 
+        // Handle user registration
         post("/register") {
 
             val request = call.receiveParameters()
@@ -40,6 +41,7 @@ fun Application.configureRouting() {
             }
         }
 
+        // Handle user login
         post("/login") {
             val request = call.receiveParameters()
             val username = request["username"] ?: ""

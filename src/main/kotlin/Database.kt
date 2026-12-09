@@ -5,7 +5,7 @@ import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.Table
 import org.jetbrains.exposed.sql.transactions.transaction
 
-
+//connect to the database and create the users table if it doesn't exist
 fun connectToDatabase(
     url: String = System.getenv("DB_URL") ?: "jdbc:sqlite:chatter.db",
     driver: String = System.getenv("DB_DRIVER") ?: "org.sqlite.JDBC",
@@ -19,6 +19,7 @@ fun connectToDatabase(
     }
 }
 
+//define the users table with id, username, and password hash columns
 object Users : Table("users") {
     val id = integer("id").autoIncrement()
     val username = varchar("username", 20).uniqueIndex()

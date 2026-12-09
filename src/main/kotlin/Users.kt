@@ -10,6 +10,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 data class User(val id: Int, val username: String, val passwordHash: String)
 
+//add a new user to the database with the given username and password.
 fun addUser(username: String, password: String): Boolean {
     return try {
         val passwordHash = hashPassword(password)
@@ -26,6 +27,7 @@ fun addUser(username: String, password: String): Boolean {
     }
 }
 
+//find a user in the database by their username. Returns null if the user doesn't exist.
 fun findUser(username: String): User? {
     return transaction {
         val user = Users.selectAll().where { Users.username eq username }.singleOrNull()
@@ -50,16 +52,19 @@ fun verifyPassword(password: String, passwordHash: String?): Boolean {
 
 val sessions = ConcurrentHashMap<String, String>()
 
+//create a new session for the given username and return the session ID
 fun createSession(username: String): String {
     val sessionId = UUID.randomUUID().toString()
     sessions[sessionId] = username
     return sessionId
 }
 
+//get the username associated with the given session ID
 fun getUsernameFromSession(sessionId: String): String? {
     return sessions[sessionId]
 }
 
+//check if the given username belongs to an admin user
 fun isAdmin(username: String): Boolean {
     val adminUsername = System.getenv("ADMIN_USERNAME") ?: "admin"
     return username == adminUsername

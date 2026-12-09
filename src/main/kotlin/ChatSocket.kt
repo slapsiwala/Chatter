@@ -32,6 +32,7 @@ fun Application.configureSockets() {
         }
     }
 
+    // configure the websocket route
     routing {
         webSocket("/chat") {
             //Only allow users with a valid session to connect
