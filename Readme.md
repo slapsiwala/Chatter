@@ -8,13 +8,6 @@ Here are some useful links to get you started:
 * [Ktor GitHub page](https://github.com/ktorio/ktor)
 * [Ktor Slack chat](https://app.slack.com/client/T09229ZC6/C0A974TJ9). [Request an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up).
 
-## Features
-
-Here's a list of features included in this project:
-
-| Name                                                                    | Description                                |
-|-------------------------------------------------------------------------|--------------------------------------------|
-| [Static Content](https://start.ktor.io/p/io.ktor/server-static-content) | Serves static files from defined locations |
 
 ## Building & Running
 
